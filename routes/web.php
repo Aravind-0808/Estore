@@ -20,9 +20,7 @@ Route::get('/cart', [CartController::class, 'userCart'])->name('store.cart')->mi
 
 Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');
 
-Route::get('/checkout', function () {
-    return view('/store/pages/checkout');
-});
+Route::get('/checkout', [CartController::class, 'checkout'])->name('store.checkout')->middleware('auth');
 
 Route::get('/dashboard', function () {
     return view('/admin/index');

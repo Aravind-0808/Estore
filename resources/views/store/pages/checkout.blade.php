@@ -3,23 +3,17 @@
 @section('content')
 
 @php
-    $cartProducts = [
-        [
-            "name" => "Colorful Stylish Shirt 1",
-            "price" => 150
-        ],
-        [
-            "name" => "Colorful Stylish Shirt 2",
-            "price" => 150
-        ],
-        [
-            "name" => "Colorful Stylish Shirt 3",
-            "price" => 150
-        ]
-    ];
+    // Use real cart items passed from controller. If none exist, default to empty collection.
+    $cartItems = $cartItems ?? collect();
 
-    $shipping = 10;
-    $subtotal = collect($cartProducts)->sum('price');
+    // Calculate subtotal from cart items (use discounted price if available)
+    $subtotal = 0;
+    foreach ($cartItems as $item) {
+        $price = $item->product->discounted_price ?? $item->product->original_price;
+        $subtotal += $price * $item->quantity;
+    }
+
+    $shipping = $cartItems->count() > 0 ? 10 : 0;
     $total = $subtotal + $shipping;
 @endphp
 
@@ -88,13 +82,18 @@
                 </div>
                 <div class="card-body">
                     <h5 class="font-weight-medium mb-3">Products</h5>
-                    
-                    @foreach ($cartProducts as $product)
+
+                    @forelse ($cartItems as $item)
+                        @php
+                            $price = $item->product->discounted_price ?? $item->product->original_price;
+                        @endphp
                         <div class="d-flex justify-content-between">
-                            <p>{{ $product['name'] }}</p>
-                            <p>${{ number_format($product['price'], 2) }}</p>
+                            <p>{{ $item->product->name }} x {{ $item->quantity }}</p>
+                            <p>₹{{ number_format($price * $item->quantity, 2) }}</p>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="text-muted">No items in your cart.</div>
+                    @endforelse
 
                     <hr class="mt-0">
                     <div class="d-flex justify-content-between mb-3 pt-1">

@@ -138,7 +138,7 @@ $total = $subtotal + $shipping;
                         </h5>
                     </div>
                     @if($cartItems->count() > 0)
-                        <a href="{{ url('/checkout') }}" class="btn btn-block btn-primary my-3 py-3">Proceed To Checkout</a>
+                        <a href="{{ route('store.checkout') }}" class="btn btn-block btn-primary my-3 py-3">Proceed To Checkout</a>
                     @else
                         <a href="{{ url('/shop') }}" class="btn btn-block btn-secondary my-3 py-3">Start Shopping</a>
                     @endif

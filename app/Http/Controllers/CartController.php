@@ -71,4 +71,14 @@ class CartController extends Controller
         $cartItems = Cart::where('user_id', $user->id)->with('product', 'variant')->get();
         return view('store.pages.cart', compact('cartItems'));
     }
+
+    /**
+     * Show checkout page with current user's cart items.
+     */
+    public function checkout()
+    {
+        $user = auth()->user();
+        $cartItems = Cart::where('user_id', $user->id)->with('product', 'variant')->get();
+        return view('store.pages.checkout', compact('cartItems'));
+    }
 }
