@@ -16,7 +16,7 @@ Route::get('/', [StoreController::class, 'index'])->name('store.index');
 
 Route::get('/details/{id}', [StoreController::class, 'details'])->name('store.details');
 
-Route::get('/cart', [CartController::class, 'userCart'])->name('store.cart');
+Route::get('/cart', [CartController::class, 'userCart'])->name('store.cart')->middleware('auth');
 
 Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');
 

@@ -74,8 +74,18 @@
 
             <!-- Login/Register Tab -->
             <div class="navbar-nav ml-auto py-0">
-              <a href="{{ route('login') }}" class="nav-item nav-link">Login</a>
-              <a href="{{ route('register') }}" class="nav-item nav-link">Register</a>
+                @guest
+                <a href="{{ route('login') }}" class="btn btn-outline-primary mr-2">Login</a>
+                <a href="{{ route('register') }}" class="btn btn-primary text-white">Register</a>
+              @else
+                <a href="#" class="btn btn-primary text-white"
+                  onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                   Logout
+                </a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                   @csrf
+                </form>
+              @endguest
             </div>
           </div>
         </nav>
@@ -155,7 +165,7 @@
       <div class="col-md-6 px-xl-0">
         <p class="mb-md-0 text-center text-md-left text-dark">
           &copy; All Rights Reserved.
-          Designed by  Aravind M
+          Designed by Aravind M
         </p>
       </div>
       <div class="col-md-6 px-xl-0 text-center text-md-right">

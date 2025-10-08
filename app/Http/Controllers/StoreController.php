@@ -22,7 +22,54 @@ class StoreController extends Controller
 
     public function shop()
     {
-        $products = Product::all()->take(12);
+        $query = Product::query();
+
+        // Search by product name, brand, or category
+        $search = request('search');
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%$search%")
+                  ->orWhereHas('brand', function($b) use ($search) {
+                      $b->where('name', 'like', "%$search%") ;
+                  })
+                  ->orWhereHas('category', function($c) use ($search) {
+                      $c->where('name', 'like', "%$search%") ;
+                  });
+            });
+        }
+
+        // Filter by brand
+        if (request()->filled('brand_id')) {
+            $query->where('brand_id', request('brand_id'));
+        }
+
+        // Filter by category
+        if (request()->filled('category_id')) {
+            $query->where('category_id', request('category_id'));
+        }
+
+
+        // Price range mapping from price_range radio
+        $priceRanges = [
+            0 => ['from' => null, 'to' => null],
+            1 => ['from' => 0, 'to' => 100],
+            2 => ['from' => 100, 'to' => 200],
+            3 => ['from' => 200, 'to' => 300],
+            4 => ['from' => 300, 'to' => 400],
+            5 => ['from' => 400, 'to' => 500],
+        ];
+        $selectedPrice = request('price_range');
+        if ($selectedPrice !== null && isset($priceRanges[$selectedPrice])) {
+            $range = $priceRanges[$selectedPrice];
+            if ($range['from'] !== null) {
+                $query->where('discounted_price', '>=', $range['from']);
+            }
+            if ($range['to'] !== null) {
+                $query->where('discounted_price', '<=', $range['to']);
+            }
+        }
+
+    $products = $query->with(['brand', 'category'])->paginate(6)->appends(request()->query());
         $categories = Category::where('is_active', true)->get();
         $brands = Brand::where('is_active', true)->get();
 

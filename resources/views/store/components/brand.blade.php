@@ -6,16 +6,16 @@
 
           {{-- First loop --}}
           @foreach($brands as $brand)
-            <div class="vendor-item border p-4 mx-3 flex-shrink-0">
+            <a href="{{ route('store.shop', ['brand_id' => $brand['id']]) }}" class="vendor-item border p-4 mx-3 flex-shrink-0 d-block">
               <img src="{{ asset('/storage/'.$brand['img_url']) }}" alt="{{ $brand['name'] }}">
-            </div>
+            </a>
           @endforeach
 
           {{-- Duplicate loop for smooth infinite scroll --}}
           @foreach($brands as $brand)
-            <div class="vendor-item border p-4 mx-3 flex-shrink-0">
+            <a href="{{ route('store.shop', ['brand_id' => $brand['id']]) }}" class="vendor-item border p-4 mx-3 flex-shrink-0 d-block">
               <img src="{{ asset('/storage/'.$brand['img_url']) }}" alt="{{ $brand['name'] }}">
-            </div>
+            </a>
           @endforeach
 
         </div>

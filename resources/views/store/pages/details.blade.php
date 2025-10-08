@@ -34,19 +34,11 @@
             <!-- Product Details -->
             <div class="col-lg-6 pb-5 pl-lg-4">
                 <h2 class="font-weight-bold mb-3">{{ $product->name }}</h2>
-                <div class="d-flex mb-3">
-                    <div class="text-primary mr-2">
-                        @for ($i = 1; $i <= 5; $i++)
-                            <small class="fas fa-star"></small>
-                        @endfor
-                    </div>
-                    <small class="pt-1 text-muted">(0 Reviews)</small>
-                </div>
                 <div class="mb-4">
                     @if($product->original_price > $product->discounted_price)
-                        <span class="text-muted mr-2"><del>${{ number_format($product->original_price, 2) }}</del></span>
+                        <span class="text-muted mr-2"><del>₹{{ number_format($product->original_price, 2) }}</del></span>
                     @endif
-                    <h3 class="font-weight-bold text-primary d-inline">${{ number_format($product->discounted_price, 2) }}
+                    <h3 class="font-weight-bold text-primary d-inline">₹{{ number_format($product->discounted_price, 2) }}
                     </h3>
                 </div>
                 <p class="mb-4 text-muted">{{ $product->short_description }}</p>
@@ -57,9 +49,14 @@
                     <div id="size-options">
                         @foreach ($sizes as $i => $size)
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" class="custom-control-input size-radio" id="size-{{ $i }}" name="size"
-                                    value="{{ $size }}" {{ $i == 0 ? 'checked' : '' }}>
-                                <label class="custom-control-label" for="size-{{ $i }}">{{ $size }}</label>
+                                @if(isset($variantMatrix[$size]) && count($variantMatrix[$size]))
+                                    <input type="radio" class="custom-control-input size-radio" id="size-{{ $i }}" name="size"
+                                        value="{{ $size }}" {{ $i == 0 ? 'checked' : '' }}>
+                                    <label class="custom-control-label" for="size-{{ $i }}">{{ $size }}</label>
+                                @else
+                                    <input type="radio" class="custom-control-input" id="size-{{ $i }}" name="size" value="{{ $size }}" disabled>
+                                    <label class="custom-control-label text-muted" for="size-{{ $i }}">{{ $size }} <small class="text-muted" style="font-size:0.75em;">(Not available)</small></label>
+                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -92,7 +89,7 @@
                         <input type="hidden" name="quantity" value="1" id="quantity-input">
                         <input type="hidden" name="variant_id" value="" id="variant-input">
                         @csrf
-                        <button class="btn btn-primary px-3"><i class="fa fa-shopping-cart mr-1"></i> Add To Cart</button>
+                        <button class="btn btn-primary px-3" id="add-to-cart-btn"><i class="fa fa-shopping-cart mr-1"></i> Add To Cart</button>
                     </form>
                 </div>
 
@@ -118,6 +115,33 @@
 
 @push('scripts')
     <script>
+        // Disable Add to Cart if no valid variant
+        function updateAddToCartButton() {
+            const btn = document.getElementById('add-to-cart-btn');
+            const size = document.querySelector('.size-radio:checked')?.value;
+            const color = document.querySelector('.color-radio:checked')?.value;
+            if (size && color && variantMatrix[size] && variantMatrix[size][color]) {
+                const stock = parseInt(variantMatrix[size][color].stock);
+                btn.disabled = stock < 1;
+                btn.style.opacity = stock < 1 ? 0.6 : 1;
+                btn.style.cursor = stock < 1 ? 'not-allowed' : 'pointer';
+                btn.innerHTML = stock < 1 ? '<i class="fa fa-shopping-cart mr-1"></i> Out of Stock' : '<i class="fa fa-shopping-cart mr-1"></i> Add To Cart';
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = 0.6;
+                btn.style.cursor = 'not-allowed';
+                btn.innerHTML = '<i class="fa fa-shopping-cart mr-1"></i> Add To Cart';
+            }
+        }
+
+        // Attach to color and size changes
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.size-radio').forEach(radio => radio.addEventListener('change', updateAddToCartButton));
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('color-radio')) updateAddToCartButton();
+            });
+            updateAddToCartButton();
+        });
         // Variant matrix from controller: { size: { color: {id, stock, color, size} } }
         const variantMatrix = @json($variantMatrix);
         const colorContainer = document.getElementById('color-options');
@@ -125,19 +149,31 @@
 
         function renderColors(size) {
             colorContainer.innerHTML = '';
-            if (!variantMatrix[size]) { stockDisplay.textContent = 'Unavailable'; return; }
+            if (!variantMatrix[size]) {
+                colorContainer.innerHTML = '<span class="text-muted">Not available</span>';
+                stockDisplay.textContent = 'Unavailable';
+                updateAddToCartButton();
+                return;
+            }
             let first = true;
             Object.keys(variantMatrix[size]).forEach((color, idx) => {
                 const variant = variantMatrix[size][color];
                 const id = `color-${idx}`;
                 const div = document.createElement('div');
                 div.className = 'custom-control custom-radio custom-control-inline';
-                div.innerHTML = `
+                if (variant.stock > 0) {
+                    div.innerHTML = `
                         <input type="radio" class="custom-control-input color-radio" id="${id}" name="color" value="${color}" ${first ? 'checked' : ''} data-stock="${variant.stock}">
                         <label class="custom-control-label" for="${id}">${color}</label>
                     `;
+                    if (first) first = false;
+                } else {
+                    div.innerHTML = `
+                        <input type="radio" class="custom-control-input" id="${id}" name="color" value="${color}" disabled>
+                        <label class="custom-control-label text-muted" for="${id}">${color} <span style='font-size:0.85em;'>(Not available)</span></label>
+                    `;
+                }
                 colorContainer.appendChild(div);
-                first = false;
             });
             attachColorListeners();
             updateStock();

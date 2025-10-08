@@ -8,7 +8,7 @@
                 <div class="card product-item border-0 mb-4">
                     <span class="badge badge-primary text-white position-absolute"
                         style="top: 10px; z-index:100; right: 10px; font-size: 0.85rem; padding: 5px 8px;">
-                        10% OFF
+                        {{ round($product->discount_percentage) }}% OFF
                     </span>
                     <div
                         class="card-header product-img position-relative overflow-hidden bg-transparent border p-0 text-center">

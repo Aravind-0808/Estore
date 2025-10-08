@@ -3,13 +3,13 @@
 @section('title', $title ?? 'Data Table')
 
 @section('content_header')
-<h1>{{ $header ?? 'Reusable Table' }}</h1>
+    <h1>{{ $header ?? 'Reusable Table' }}</h1>
 @stop
 
 @section('content')
     <div class="container-fluid">
         {{-- Alert for Delete Action --}}
-        @if(session('success'))
+        @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -24,7 +24,7 @@
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <h3 class="card-title mb-0">{{ $tableTitle ?? 'Data List' }}</h3>
-                            @if(!empty($addButton))
+                            @if (!empty($addButton))
                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                     data-target="#crudModal" id="addBtn">
                                     <i class="fas fa-plus"></i> {{ $addButton }}
@@ -39,25 +39,26 @@
                             <table id="datatable" class="table table-bordered table-striped table-hover mb-0">
                                 <thead class="table-dark">
                                     <tr>
-                                        @foreach($columns as $col)
+                                        @foreach ($columns as $col)
                                             <th>{{ $col }}</th>
                                         @endforeach
                                         <th style="width:150px;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($data as $row)
+                                    @foreach ($data as $row)
                                         <tr>
-                                            @foreach(array_keys($fields) as $field)
+                                            @foreach (array_keys($fields) as $field)
                                                 <td>
                                                     @if ($field === 'secondary_img_url_json')
                                                         @php
                                                             $images = json_decode($row->$field, true) ?? [];
                                                         @endphp
-                                                        @if(is_array($images) && count($images) > 0)
+                                                        @if (is_array($images) && count($images) > 0)
                                                             <div style="display: flex; gap: 5px;">
-                                                                @foreach(array_slice($images, 0, 5) as $img)
-                                                                    <img src="{{ asset('storage/' . $img) }}" alt="Image" style="max-width:60px;max-height:40px;">
+                                                                @foreach (array_slice($images, 0, 5) as $img)
+                                                                    <img src="{{ asset('storage/' . $img) }}" alt="Image"
+                                                                        style="max-width:60px;max-height:40px;">
                                                                 @endforeach
                                                             </div>
                                                         @else
@@ -66,8 +67,10 @@
                                                     @elseif($field === 'is_active')
                                                         {{ $row->$field ? 'Yes' : 'No' }}
                                                     @elseif($fields[$field] === 'file')
-                                                        @if(!empty($row->$field))
-                                                            <img src="{{ asset('storage/' . $row->$field) }}" alt="{{ $row->name }}" style="max-width:60px;max-height:40px;">
+                                                        @if (!empty($row->$field))
+                                                            <img src="{{ asset('storage/' . $row->$field) }}"
+                                                                alt="{{ $row->name }}"
+                                                                style="max-width:60px;max-height:40px;">
                                                         @endif
                                                     @elseif($field !== 'secondary_img_url_json')
                                                         {{ $row->$field }}
@@ -76,18 +79,26 @@
                                             @endforeach
                                             <td>
                                                 <div class="action-buttons">
-                                                    <button type="button" class="btn btn-info btn-sm viewBtn" data-toggle="modal" data-target="#crudModal" data-row='@json($row)'>
+                                                    <button type="button" class="btn btn-info btn-sm viewBtn"
+                                                        data-toggle="modal" data-target="#crudModal"
+                                                        data-row='@json($row)'>
                                                         <i class="fas fa-eye"></i>
                                                     </button>
                                                     @php
                                                         $updateUrl = null;
-                                                        if(isset($routes['update'])) {
+                                                        if (isset($routes['update'])) {
                                                             // Direct update route provided
                                                             $updateUrl = route($routes['update'], $row->id);
-                                                        } elseif(isset($routes['edit'])) {
+                                                        } elseif (isset($routes['edit'])) {
                                                             // Try to infer update route name from edit route name
-                                                            $maybeUpdateName = str_replace('.edit', '.update', $routes['edit']);
-                                                            if(\Illuminate\Support\Facades\Route::has($maybeUpdateName)) {
+                                                            $maybeUpdateName = str_replace(
+                                                                '.edit',
+                                                                '.update',
+                                                                $routes['edit'],
+                                                            );
+                                                            if (
+                                                                \Illuminate\Support\Facades\Route::has($maybeUpdateName)
+                                                            ) {
                                                                 $updateUrl = route($maybeUpdateName, $row->id);
                                                             } else {
                                                                 // Fallback: derive URL from edit URL by removing trailing /edit
@@ -97,13 +108,17 @@
                                                         } else {
                                                             // Last resort: current base path + id
                                                             $currentPath = url()->current();
-                                                            $updateUrl = rtrim($currentPath, '/').'/'.$row->id;
+                                                            $updateUrl = rtrim($currentPath, '/') . '/' . $row->id;
                                                         }
                                                     @endphp
-                                                    <button type="button" class="btn btn-warning btn-sm editBtn" data-toggle="modal" data-target="#crudModal" data-update-url="{{ $updateUrl }}" data-row='@json($row)'>
+                                                    <button type="button" class="btn btn-warning btn-sm editBtn"
+                                                        data-toggle="modal" data-target="#crudModal"
+                                                        data-update-url="{{ $updateUrl }}"
+                                                        data-row='@json($row)'>
                                                         <i class="fas fa-edit"></i>
                                                     </button>
-                                                    <form action="{{ route($routes['delete'], $row->id) }}" method="POST" class="d-inline delete-form">
+                                                    <form action="{{ route($routes['delete'], $row->id) }}" method="POST"
+                                                        class="d-inline delete-form">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="btn btn-danger btn-sm">
@@ -118,7 +133,8 @@
                             </table>
                         </div>
                         <!-- Single Modal outside the loop -->
-                        <div class="modal fade" id="crudModal" tabindex="-1" role="dialog" aria-labelledby="crudModalLabel" aria-hidden="true">
+                        <div class="modal fade" id="crudModal" tabindex="-1" role="dialog"
+                            aria-labelledby="crudModalLabel" aria-hidden="true">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header">
@@ -133,33 +149,46 @@
                                             <input type="hidden" name="id" id="modal_id">
                                             @method('POST') {{-- default, will be changed dynamically --}}
                                             @php $i = 0; @endphp
-                                            @foreach($fields as $field => $type)
-                                                @if($field === 'id')
+                                            @foreach ($fields as $field => $type)
+                                                @if ($field === 'id')
                                                     <div class="form-group d-none" id="modal_group_{{ $field }}">
-                                                        <label for="modal_id_display">{{ $columns[$i] ?? ucfirst($field) }}</label>
-                                                        <input type="text" class="form-control" id="modal_id_display" readonly required>
+                                                        <label
+                                                            for="modal_id_display">{{ $columns[$i] ?? ucfirst($field) }}</label>
+                                                        <input type="text" class="form-control" id="modal_id_display"
+                                                            readonly required>
                                                     </div>
                                                 @else
                                                     <div class="form-group" id="modal_group_{{ $field }}">
-                                                        <label for="modal_{{ $field }}">{{ $columns[$i] ?? ucfirst($field) }}</label>
+                                                        <label
+                                                            for="modal_{{ $field }}">{{ $columns[$i] ?? ucfirst($field) }}</label>
                                                         @switch($type)
                                                             @case('text')
                                                             @case('email')
+
                                                             @case('number')
                                                             @case('date')
+
                                                             @case('password')
-                                                                <input type="{{ $type }}" class="form-control" id="modal_{{ $field }}" name="{{ $field }}" required>
-                                                                @break
+                                                                <input type="{{ $type }}" class="form-control"
+                                                                    id="modal_{{ $field }}" name="{{ $field }}"
+                                                                    required>
+                                                            @break
+
                                                             @case('file')
-                                                                <input type="file" class="form-control-file" id="modal_{{ $field }}" name="{{ $field }}" required>
+                                                                <input type="file" class="form-control-file"
+                                                                    id="modal_{{ $field }}" name="{{ $field }}"
+                                                                    required>
                                                                 <div class="mt-2">
-                                                                    <img id="modal_{{ $field }}_preview" src="{{ old($field) }}" alt="Image Preview" style="max-width: 120px; max-height: 80px; display: none;" />
+                                                                    <img id="modal_{{ $field }}_preview"
+                                                                        src="{{ old($field) }}" alt="Image Preview"
+                                                                        style="max-width: 120px; max-height: 80px; display: none;" />
                                                                 </div>
                                                                 @push('js')
-                                                                <script>
+                                                                    <script>
+                                                                    // eslint-disable-next-line
                                                                     $(document).on('change', '#modal_{{ $field }}', function(e) {
-                                                                        const file = e.target.files[0];
-                                                                        const preview = document.getElementById('modal_{{ $field }}_preview');
+                                                                        var file = e.target.files[0];
+                                                                        var preview = document.getElementById('modal_{{ $field }}_preview');
                                                                         if (file) {
                                                                             preview.src = URL.createObjectURL(file);
                                                                             preview.style.display = 'block';
@@ -167,22 +196,28 @@
                                                                             preview.style.display = 'none';
                                                                         }
                                                                     });
-                                                                </script>
+                                                                    </script>
                                                                 @endpush
-                                                                @break
+                                                            @break
+
                                                             @case('file-multiple')
                                                                 <label for="modal_{{ $field }}_multiple">(Max-5)</label>
-                                                                <input type="file" class="form-control-file" id="modal_{{ $field }}_multiple" name="{{ $field }}[]" multiple required>
-                                                                <div id="modal_{{ $field }}_multiple_preview_container" class="mt-2" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                                                                <input type="file" class="form-control-file"
+                                                                    id="modal_{{ $field }}_multiple"
+                                                                    name="{{ $field }}[]" multiple required>
+                                                                <div id="modal_{{ $field }}_multiple_preview_container"
+                                                                    class="mt-2"
+                                                                    style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
                                                                 @push('js')
-                                                                <script>
+                                                                    <script>
+                                                                    // eslint-disable-next-line
                                                                     $(document).on('change', '#modal_{{ $field }}_multiple', function(e) {
-                                                                        const container = document.getElementById('modal_{{ $field }}_multiple_preview_container');
+                                                                        var container = document.getElementById('modal_{{ $field }}_multiple_preview_container');
                                                                         container.innerHTML = '';
-                                                                        const files = Array.from(e.target.files).slice(0, 5);
-                                                                        files.forEach(file => {
+                                                                        var files = Array.from(e.target.files).slice(0, 5);
+                                                                        files.forEach(function(file) {
                                                                             if (file.type.startsWith('image/')) {
-                                                                                const img = document.createElement('img');
+                                                                                var img = document.createElement('img');
                                                                                 img.src = URL.createObjectURL(file);
                                                                                 img.style.maxWidth = '120px';
                                                                                 img.style.maxHeight = '80px';
@@ -193,27 +228,37 @@
                                                                             }
                                                                         });
                                                                     });
-                                                                </script>
+                                                                    </script>
                                                                 @endpush
-                                                                @break
+                                                            @break
+
                                                             @case('checkbox')
-                                                                <input type="checkbox" class="form-check-input" id="modal_{{ $field }}" name="{{ $field }}" value="1" required>
-                                                                @break
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="modal_{{ $field }}" name="{{ $field }}"
+                                                                    value="1" required>
+                                                            @break
+
                                                             @case('textarea')
                                                                 <textarea class="form-control" id="modal_{{ $field }}" name="{{ $field }}" required></textarea>
-                                                                @break
+                                                            @break
+
                                                             @case('select')
-                                                                @if(isset($selectOptions[$field]))
-                                                                    <select class="form-control" id="modal_{{ $field }}" name="{{ $field }}" required>
+                                                                @if (isset($selectOptions[$field]))
+                                                                    <select class="form-control" id="modal_{{ $field }}"
+                                                                        name="{{ $field }}" required>
                                                                         <option value="" selected disabled>Select</option>
-                                                                        @foreach($selectOptions[$field] as $optionValue => $optionLabel)
-                                                                            <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+                                                                        @foreach ($selectOptions[$field] as $optionValue => $optionLabel)
+                                                                            <option value="{{ $optionValue }}">
+                                                                                {{ $optionLabel }}</option>
                                                                         @endforeach
                                                                     </select>
                                                                 @endif
-                                                                @break
+                                                            @break
+
                                                             @default
-                                                                <input type="text" class="form-control" id="modal_{{ $field }}" name="{{ $field }}" required>
+                                                                <input type="text" class="form-control"
+                                                                    id="modal_{{ $field }}" name="{{ $field }}"
+                                                                    required>
                                                         @endswitch
                                                     </div>
                                                 @endif
@@ -221,7 +266,8 @@
                                             @endforeach
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-dismiss="modal">Close</button>
                                             <button type="submit" class="btn btn-primary">Save</button>
                                         </div>
                                     </form>
@@ -236,7 +282,8 @@
 @endsection
 
 @push('css')
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.bootstrap5.min.css">
@@ -272,8 +319,11 @@
 
         /* Set a max-height for all table cells and hide overflow */
         #datatable td {
-          max-height: 100px;
-          max-width: 150px;
+            max-height: 100px !important;
+            max-width: 150px !important;
+            overflow: hidden !important;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
     </style>
 @endpush
@@ -292,7 +342,7 @@
     <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.print.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             $('#datatable').DataTable({
                 responsive: true,
                 autoWidth: false,
@@ -302,7 +352,7 @@
             });
 
             // Confirm before delete
-            $('.delete-form').on('submit', function (e) {
+            $('.delete-form').on('submit', function(e) {
                 if (!confirm('Are you sure you want to delete this record?')) {
                     e.preventDefault();
                 }
@@ -312,7 +362,7 @@
 
 
             // Reset modal on open for Add
-            $('#addBtn').on('click', function () {
+            $('#addBtn').on('click', function() {
                 $('#crudModalLabel').text('Add');
                 $('#crudForm')[0].reset();
                 $('#modal_id').val('');
@@ -330,13 +380,13 @@
             });
 
             // Fill modal for Edit
-            $('.editBtn').on('click', function () {
+            $('.editBtn').on('click', function() {
                 const row = $(this).data('row');
                 const updateUrl = $(this).data('update-url');
                 $('#crudModalLabel').text('Update');
                 $('#modal_id').val(row.id || '');
                 $('#modal_id_display').val(row.id || '');
-                if(updateUrl){
+                if (updateUrl) {
                     $('#crudForm').attr('action', updateUrl);
                 }
                 $('#crudForm input[name=_method]').val('PUT');
@@ -344,7 +394,7 @@
                 $('#crudForm button[type=submit]').show();
                 $('#modal_group_id').removeClass('d-none').show();
                 $('#modal_id_display').prop('readonly', true);
-                @foreach($fields as $field => $type)
+                @foreach ($fields as $field => $type)
                     if ('{{ $field }}' === 'id') {
                         $('#modal_id_display').val(row['id']);
                     } else if ('{{ $type }}' === 'checkbox') {
@@ -354,8 +404,9 @@
                     } else if ('{{ $type }}' === 'file') {
                         // Remove required on edit so user not forced to re-upload
                         $('#modal_{{ $field }}').removeAttr('required');
-                        if(row['{{ $field }}']) {
-                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row['{{ $field }}']).show();
+                        if (row['{{ $field }}']) {
+                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row[
+                                '{{ $field }}']).show();
                         } else {
                             $('#modal_{{ $field }}_preview').hide().attr('src', '');
                         }
@@ -366,7 +417,7 @@
             });
 
             // Fill modal for View (read-only)
-            $('.viewBtn').on('click', function () {
+            $('.viewBtn').on('click', function() {
                 var row = $(this).data('row');
                 $('#crudModalLabel').text('View');
                 // Set ID field value explicitly
@@ -375,7 +426,7 @@
                 // Show id field as read-only
                 $('#modal_group_id').removeClass('d-none').show();
                 $('#modal_id_display').prop('readonly', true);
-                @foreach($fields as $field => $type)
+                @foreach ($fields as $field => $type)
                     if ('{{ $field }}' === 'id') {
                         $('#modal_id_display').val(row['id']);
                     } else if ('{{ $type }}' === 'checkbox') {
@@ -383,8 +434,9 @@
                     } else if ('{{ $type }}' === 'select') {
                         $('#modal_{{ $field }}').val(row['{{ $field }}']);
                     } else if ('{{ $type }}' === 'file') {
-                        if(row['{{ $field }}']) {
-                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row['{{ $field }}']).show();
+                        if (row['{{ $field }}']) {
+                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row[
+                                '{{ $field }}']).show();
                         } else {
                             $('#modal_{{ $field }}_preview').hide().attr('src', '');
                         }
@@ -402,11 +454,11 @@
             });
 
             // Image file input change preview (single)
-            $('#modal_img_url').on('change', function (e) {
+            $('#modal_img_url').on('change', function(e) {
                 const [file] = this.files;
                 if (file) {
                     const reader = new FileReader();
-                    reader.onload = function (ev) {
+                    reader.onload = function(ev) {
                         $('#modal_img_url_preview').attr('src', ev.target.result).show();
                     };
                     reader.readAsDataURL(file);
@@ -414,7 +466,7 @@
             });
 
             // Multiple image file input change preview (bottom)
-            $('#modal_img_url_multiple').on('change', function (e) {
+            $('#modal_img_url_multiple').on('change', function(e) {
                 const files = this.files;
                 const container = $('#modal_img_url_multiple_preview_container');
                 container.empty();
@@ -422,8 +474,12 @@
                     Array.from(files).forEach(file => {
                         if (file.type.startsWith('image/')) {
                             const reader = new FileReader();
-                            reader.onload = function (ev) {
-                                const img = $('<img>').attr('src', ev.target.result).css({ maxWidth: '120px', maxHeight: '80px', margin: '5px' });
+                            reader.onload = function(ev) {
+                                const img = $('<img>').attr('src', ev.target.result).css({
+                                    maxWidth: '120px',
+                                    maxHeight: '80px',
+                                    margin: '5px'
+                                });
                                 container.append(img);
                             };
                             reader.readAsDataURL(file);
@@ -433,7 +489,7 @@
             });
 
             // Let form submit normally; don't hide modal prematurely so validation errors can show
-            $('#crudForm').on('submit', function () {
+            $('#crudForm').on('submit', function() {
                 // Modal will stay open until server redirects or page reloads
             });
         });
