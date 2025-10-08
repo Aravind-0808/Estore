@@ -269,6 +269,12 @@
             display: flex;
             gap: 5px;
         }
+
+        /* Set a max-height for all table cells and hide overflow */
+        #datatable td {
+          max-height: 100px;
+          max-width: 150px;
+        }
     </style>
 @endpush
 
