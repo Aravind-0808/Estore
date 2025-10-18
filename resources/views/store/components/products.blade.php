@@ -5,7 +5,7 @@
     <div class="row px-xl-5 pb-3">
         @foreach($products as $product)
             <div class="col-lg-3 col-md-6 col-sm-12 pb-1">
-                <div class="card product-item border-0 mb-4">
+                <a href="{{ route('store.details', $product->id) }}" class="card product-item border-0 mb-4 text-dark text-decoration-none">
                     <span class="badge badge-primary text-white position-absolute"
                         style="top: 10px; z-index:100; right: 10px; font-size: 0.85rem; padding: 5px 8px;">
                         {{ round($product->discount_percentage) }}% OFF
@@ -24,14 +24,10 @@
                         </div>
                     </div>
                     <div class="card-footer d-flex justify-content-between bg-light border">
-                        <a href="{{ route('store.details', $product->id) }}" class="btn btn-sm text-dark p-0">
-                            <i class="fas fa-eye text-primary mr-1"></i>View Detail
-                        </a>
-                        <a href="{{ $product->link }}" class="btn btn-sm text-dark p-0">
-                            <i class="fas fa-shopping-cart text-primary mr-1"></i>Add To Cart
-                        </a>
+                        <div></div>
+                        <div></div>
                     </div>
-                </div>
+                </a>
             </div>
         @endforeach
 

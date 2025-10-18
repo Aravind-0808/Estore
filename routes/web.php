@@ -22,6 +22,19 @@ Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');
 
 Route::get('/checkout', [CartController::class, 'checkout'])->name('store.checkout')->middleware('auth');
 
+// Place order route (store)
+Route::post('/place-order', [OrderController::class, 'placeorder'])->name('store.placeorder')->middleware('auth');
+
+// My orders (store-facing)
+Route::get('/my-orders', [OrderController::class, 'myorders'])->name('store.myorders')->middleware('auth');
+
+// View single order (store-facing)
+Route::get('/order/{order}', [OrderController::class, 'show'])->name('store.order.show')->middleware('auth');
+
+// Store-facing address routes (use blades, not JSON/AJAX)
+Route::post('/address', [AddressController::class, 'saveAddress'])->name('store.address.save')->middleware('auth');
+Route::put('/address/{id}', [AddressController::class, 'updateAddress'])->name('store.address.update')->middleware('auth');
+
 Route::get('/dashboard', function () {
     return view('/admin/index');
 });

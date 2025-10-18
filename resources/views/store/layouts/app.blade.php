@@ -55,17 +55,10 @@
                 <a href="{{ url('/shop') }}" class="nav-link">Shop</a>
               </li>
               <li class="nav-item">
-                <a href="{{ url('/details') }}" class="nav-link">Shop Detail</a>
+                <a href="{{ url('/cart') }}" class="nav-link">My Cart</a>
               </li>
-              <li class="nav-item dropdown">
-                <a href="#" class="nav-link dropdown-toggle" id="pagesDropdown" role="button" data-toggle="dropdown"
-                  aria-expanded="false">
-                  Pages
-                </a>
-                <div class="dropdown-menu rounded-0 m-0" aria-labelledby="pagesDropdown">
-                  <a href="{{ url('/cart') }}" class="dropdown-item">Shopping Cart</a>
-                  <a href="{{ url('/checkout') }}" class="dropdown-item">Checkout</a>
-                </div>
+              <li class="nav-item">
+                <a href="{{ url('/my-orders') }}" class="nav-link">My Orders</a>
               </li>
               <li class="nav-item">
                 <a href="{{ url('/contact') }}" class="nav-link">Contact</a>

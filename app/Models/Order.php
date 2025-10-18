@@ -9,9 +9,14 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'address_id',
-        'quantity',
+        'order_number',
+        'subtotal',
+        'discount',
         'total_amount',
-        'status'
+        'is_coupon_applied',
+        'coupon_code',
+        'payment_status',
+        'order_status'
     ];
 
     public function user()
@@ -22,5 +27,10 @@ class Order extends Model
     public function address()
     {
         return $this->belongsTo(Address::class);
+    }
+
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class);
     }
 }
