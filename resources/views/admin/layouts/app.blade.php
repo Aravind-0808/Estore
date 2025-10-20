@@ -36,7 +36,7 @@
                     <!-- Table -->
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table id="datatable" class="table table-bordered table-striped table-hover mb-0">
+                            <table id="datatable" class="table table-bordered table-striped table-hover mb-0 text-center">
                                 <thead class="table-dark">
                                     <tr>
                                         @foreach ($columns as $col)
@@ -336,6 +336,8 @@
         .action-buttons {
             display: flex;
             gap: 5px;
+            align-items: center;
+            justify-content: center;
         }
 
         /* Set a max-height for all table cells and hide overflow */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Address;
 use App\Models\Cart;
+use App\Models\PaymentMethod;
 use Illuminate\Http\Request;
 use PhpParser\Node\Stmt\If_;
 
@@ -53,11 +54,13 @@ class CartController extends Controller
         $user = auth()->user();
         $cartItems = Cart::where('user_id', $user->id)->with('product', 'variant')->get();
         $address = Address::where('user_id', $user->id)->first();
+        $paymentMethods = PaymentMethod::all();
         
         // Pass any existing coupon information to the checkout page
         $data = [
             'cartItems' => $cartItems,
-            'address' => $address
+            'address' => $address,
+            'paymentMethods' => $paymentMethods
         ];
         
         return view('store.pages.checkout', $data);

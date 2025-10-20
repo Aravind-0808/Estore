@@ -236,24 +236,14 @@
                                 <input type="hidden" name="coupon_code" value="{{ session('coupon_code') }}">
                             @endif
                             
+                            @foreach($paymentMethods as $method)
                             <div class="form-group">
                                 <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" name="payment_method" value="paypal" id="paypal" required>
-                                    <label class="custom-control-label" for="paypal">Paypal</label>
+                                    <input type="radio" class="custom-control-input" name="payment_method_id" value="{{ $method->id }}" id="payment_{{ $method->id }}" required>
+                                    <label class="custom-control-label" for="payment_{{ $method->id }}">{{ $method->name }}</label>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" name="payment_method" value="check" id="directcheck">
-                                    <label class="custom-control-label" for="directcheck">Direct Check</label>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" name="payment_method" value="bank" id="banktransfer">
-                                    <label class="custom-control-label" for="banktransfer">Bank Transfer</label>
-                                </div>
-                            </div>
+                            @endforeach
                             
                             <button type="submit" class="btn btn-lg btn-block btn-primary font-weight-bold my-3 py-3">Place Order</button>
                         </form>

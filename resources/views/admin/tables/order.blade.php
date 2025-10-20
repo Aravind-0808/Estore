@@ -5,7 +5,7 @@
     $header = 'Orders Management';
     $tableTitle = 'Orders List';
     $addButton = 'Add New Order';
-    $columns = ['Order Number', 'User ID', 'Address ID', 'Subtotal', 'Discount', 'Total Amount', 'Order Status','Payment Status'];
+    $columns = ['Order Number', 'User ID', 'Address ID', 'Subtotal', 'Discount', 'Total Amount','Payment Method','Order Status','Payment Status'];
     $fields = [
         'order_number' => 'text',
         'user_id' => 'text',
@@ -13,6 +13,7 @@
         'subtotal' => 'text',
         'discount' => 'text',
         'total_amount' => 'text',
+        'payment_method_id' => 'text',
         'order_status' => 'text',
         'payment_status' => 'text',
     ];

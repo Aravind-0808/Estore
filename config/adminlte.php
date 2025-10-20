@@ -341,9 +341,14 @@ return [
             'icon' => 'fas fa-ticket-alt'
         ],
         [
-            'text' => 'Payments',
-            'url' => 'admin/payments',
-            'icon' => 'fas fa-credit-card'
+            'text' => 'Transactions',
+            'url' => 'admin/transactions',
+            'icon' => 'fas fa-exchange-alt'
+        ],
+        [
+            'text' => 'Transaction Logs',
+            'url' => 'admin/transaction-logs',
+            'icon' => 'fas fa-history'
         ],
         [
             'text' => 'Users',

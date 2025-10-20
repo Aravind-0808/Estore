@@ -16,7 +16,8 @@ class Order extends Model
         'is_coupon_applied',
         'coupon_code',
         'payment_status',
-        'order_status'
+        'order_status',
+        'payment_method_id'
     ];
 
     public function user()
@@ -32,5 +33,15 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function paymentMethod()
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
     }
 }
