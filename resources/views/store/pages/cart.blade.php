@@ -32,69 +32,80 @@ $total = $subtotal + $shipping;
                     </tr>
                 </thead>
                 <tbody class="align-middle">
-                    @forelse($cartItems as $item)
-                    @php
-                        $price = $item->product->discounted_price ?? $item->product->original_price;
-                        $itemTotal = $price * $item->quantity;
-                    @endphp
-                    <tr>
-                        <td class="align-middle text-left">
-                            <div class="d-flex align-items-center">
-                                <img src="{{ asset('/storage/' . $item->product->primary_img_url) }}" 
-                                     alt="{{ $item->product->name }}" 
-                                     class="mr-3" 
-                                     style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <h6 class="mb-0">{{ $item->product->name }}</h6>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="align-middle text-center">
-                            <span class="text-muted small">
-                                <strong>Color:</strong> {{ $item->variant->color }}<br>
-                                <strong>Size:</strong> {{ $item->variant->size }}
-                            </span>
-                        </td>
-                        <td class="align-middle text-center">
-                            <span class="text-primary fw-bold">₹{{ number_format($item->product->discounted_price, 2) }}</span>        
-                        </td>
-                        <td class="align-middle text-center">
-                            <div class="d-flex justify-content-center">
-                                <span class="badge bg-secondary fs-6 px-3 py-2">{{ $item->quantity }}</span>
-                            </div>
-                        </td>
-                        <td class="align-middle text-center">
-                            <strong class="text-dark">₹{{ number_format($itemTotal, 2) }}</strong>
-                        </td>
-                        <td class="align-middle text-center">
-                            <form action="{{ route('carts.destroy', $item->id) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to remove this item?')">
-                                    <i class="fa fa-times"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
+                    @if(!auth()->check())
                     <tr>
                         <td colspan="6" class="text-center py-5">
                             <div class="text-muted">
-                                <i class="fa fa-shopping-cart fa-4x mb-3 text-secondary"></i>
-                                <h4 class="mb-3">Your cart is empty</h4>
-                                <p class="mb-4">Add some items to your cart to see them here.</p>
-                                <a href="{{ url('/shop') }}" class="btn btn-primary">Start Shopping</a>
+                                <i class="fa fa-lock fa-4x mb-3 text-secondary"></i>
+                                <h4 class="mb-3">Please login to view your cart</h4>
+                                <p class="mb-4">You need to sign in to access your cart and continue shopping.</p>
+                                <div class="mt-4">
+                                    <a href="{{ route('login') }}" class="btn btn-primary me-2">Login</a>
+                                    <a href="{{ route('register') }}" class="btn btn-outline-primary">Register</a>
+                                </div>
                             </div>
                         </td>
                     </tr>
-                    @endforelse
+                    @else
+                        @forelse($cartItems as $item)
+                        @php
+                            $price = $item->product->discounted_price ?? $item->product->original_price;
+                            $itemTotal = $price * $item->quantity;
+                        @endphp
+                        <tr>
+                            <td class="align-middle text-left">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ asset('/storage/' . $item->product->primary_img_url) }}" 
+                                         alt="{{ $item->product->name }}" 
+                                         class="mr-3" 
+                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                    <div>
+                                        <h6 class="mb-0">{{ $item->product->name }}</h6>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="align-middle text-center">
+                                <span class="text-muted small">
+                                    <strong>Color:</strong> {{ $item->variant->color }}<br>
+                                    <strong>Size:</strong> {{ $item->variant->size }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                <span class="text-primary fw-bold">₹{{ number_format($item->product->discounted_price, 2) }}</span>        
+                            </td>
+                            <td class="align-middle text-center">
+                                <div class="d-flex justify-content-center">
+                                    <span class="badge bg-secondary fs-6 px-3 py-2">{{ $item->quantity }}</span>
+                                </div>
+                            </td>
+                            <td class="align-middle text-center">
+                                <strong class="text-dark">₹{{ number_format($itemTotal, 2) }}</strong>
+                            </td>
+                            <td class="align-middle text-center">
+                                <form action="{{ route('carts.destroy', $item->id) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to remove this item?')">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fa fa-shopping-cart fa-4x mb-3 text-secondary"></i>
+                                    <h4 class="mb-3">Your cart is empty</h4>
+                                    <p class="mb-4">Add some items to your cart to see them here.</p>
+                                    <a href="{{ url('/shop') }}" class="btn btn-primary">Start Shopping</a>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforelse
+                    @endif
                 </tbody>
             </table>
-
-            <!-- Shop More Button -->
-            <div class="text-center mt-4">
-                <a href="{{ url('/shop') }}" class="btn btn-primary px-4 py-2">Shop More</a>
-            </div>
         </div>
 
         <div class="col-lg-4">
@@ -110,6 +121,16 @@ $total = $subtotal + $shipping;
                 <div class="card-header bg-secondary border-0">
                     <h4 class="font-weight-semi-bold m-0">Cart Summary</h4>
                 </div>
+                @if(!auth()->check())
+                <div class="card-body text-center py-4">
+                    <i class="fa fa-user-circle fa-3x mb-3 text-secondary"></i>
+                    <h6 class="mb-3">Please login to view your cart summary</h6>
+                    <p class="mb-3 text-muted small">Sign in to see your personalized cart total and checkout.</p>
+                </div>
+                <div class="card-footer border-secondary bg-transparent text-center">
+                    <a href="{{ route('login') }}" class="btn btn-block btn-primary my-3 py-3">Login to Continue</a>
+                </div>
+                @else
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-3 pt-1">
                         <h6 class="font-weight-medium">Subtotal</h6>
@@ -143,6 +164,7 @@ $total = $subtotal + $shipping;
                         <a href="{{ url('/shop') }}" class="btn btn-block btn-secondary my-3 py-3">Start Shopping</a>
                     @endif
                 </div>
+                @endif
             </div>
         </div>
     </div>

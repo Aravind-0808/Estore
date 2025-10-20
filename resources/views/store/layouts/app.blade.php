@@ -61,7 +61,7 @@
                 <a href="{{ url('/my-orders') }}" class="nav-link">My Orders</a>
               </li>
               <li class="nav-item">
-                <a href="{{ url('/contact') }}" class="nav-link">Contact</a>
+                <a href="mailto:info@example.com" class="nav-link">Contact</a>
               </li>
             </ul>
 

@@ -16,7 +16,7 @@ Route::get('/', [StoreController::class, 'index'])->name('store.index');
 
 Route::get('/details/{id}', [StoreController::class, 'details'])->name('store.details');
 
-Route::get('/cart', [CartController::class, 'userCart'])->name('store.cart')->middleware('auth');
+Route::get('/cart', [CartController::class, 'userCart'])->name('store.cart');
 
 Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');
 
@@ -26,10 +26,13 @@ Route::get('/checkout', [CartController::class, 'checkout'])->name('store.checko
 Route::post('/place-order', [OrderController::class, 'placeorder'])->name('store.placeorder')->middleware('auth');
 
 // My orders (store-facing)
-Route::get('/my-orders', [OrderController::class, 'myorders'])->name('store.myorders')->middleware('auth');
+Route::get('/my-orders', [OrderController::class, 'myorders'])->name('store.myorders');
 
 // View single order (store-facing)
 Route::get('/order/{order}', [OrderController::class, 'show'])->name('store.order.show')->middleware('auth');
+
+// Download invoice
+Route::get('/order/{order}/invoice', [OrderController::class, 'downloadInvoice'])->name('store.invoice.download')->middleware('auth');
 
 // Store-facing address routes (use blades, not JSON/AJAX)
 Route::post('/address', [AddressController::class, 'saveAddress'])->name('store.address.save')->middleware('auth');

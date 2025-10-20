@@ -176,7 +176,9 @@ class OrderController extends Controller
     {
         $user = auth()->user();
         if (!$user) {
-            return redirect()->route('store.index')->with('error', 'You must be logged in to view your orders.');
+            // Instead of redirecting, pass empty orders collection
+            $orders = collect([]);
+            return view('store.pages.orders', compact('orders'));
         }
 
         // Eager load items and their product/variant relations
@@ -186,5 +188,34 @@ class OrderController extends Controller
 
         // Return the blade we added at resources/views/store/pages/orders.blade.php
         return view('store.pages.orders', compact('orders'));
+    }
+
+    /**
+     * Download invoice for an order
+     * 
+     * @param \App\Models\Order $order
+     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     */
+    public function downloadInvoice(Order $order)
+    {
+        // Check if the order belongs to the authenticated user
+        if (auth()->id() !== $order->user_id) {
+            return redirect()->route('store.myorders')->with('error', 'You do not have permission to access this invoice');
+        }
+
+        // Load all related data for the invoice
+        $order->load('items.product', 'items.variant', 'address', 'user');
+        
+        // For now, we'll use a simple HTML invoice that browsers can print
+        // In production, you'd want to use a PDF library like DomPDF
+        
+        $view = view('store.pages.invoice', compact('order'))->render();
+        
+        $headers = [
+            'Content-Type' => 'text/html',
+            'Content-Disposition' => 'inline; filename="invoice-' . $order->order_number . '.html"',
+        ];
+        
+        return response($view, 200, $headers);
     }
 }

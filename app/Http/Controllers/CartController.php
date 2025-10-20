@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Address;
 use App\Models\Cart;
 use Illuminate\Http\Request;
+use PhpParser\Node\Stmt\If_;
 
 class CartController extends Controller
 {
@@ -21,6 +22,10 @@ class CartController extends Controller
             'request_data' => $request->all(),
             'user_id' => auth()->id()
         ]);
+
+        if (!auth()->check()) {
+            return redirect()->route('login')->with('error', 'Please log in to add items to cart.');
+        }
 
         $validated = $request->validate([
             'product_id' => 'required|integer',
@@ -63,12 +68,14 @@ class CartController extends Controller
     {
         return response()->json($cart);
     }
-
-    //Store
-
     public function userCart()
     {
         $user = auth()->user();
+        if ($user === null) {
+            // Instead of redirecting, pass empty cart items collection
+            $cartItems = collect([]);
+            return view('store.pages.cart', compact('cartItems'));
+        }
         $cartItems = Cart::where('user_id', $user->id)->with('product', 'variant')->get();
         return view('store.pages.cart', compact('cartItems'));
     }

@@ -20,10 +20,10 @@
             @endif
 
             <div class="table-responsive mb-4">
-                <table class="table table-striped table-hover">
+                <table class="table">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th>S.No</th>
                             <th>Date</th>
                             <th>Items</th>
                             <th>Subtotal</th>
@@ -36,30 +36,44 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($orders as $order)
+                        @if(!auth()->check())
                             <tr>
-                                <td>{{ $order->order_number }}</td>
-                                <td>{{ optional($order->created_at)->format('M d, Y') }}</td>
-                                <td>{{ $order->items->sum('quantity') ?? 0 }}</td>
-                                <td>{{ number_format($order->subtotal, 2) }}</td>
-                                <td>{{ number_format($order->discount ?? 0, 2) }}</td>
-                                <td>{{ number_format((isset($order->shipping) ? $order->shipping : 10), 2) }}</td>
-                                <td><strong>{{ number_format($order->total_amount, 2) }}</strong></td>
-                                <td>
-                                    <span class="badge badge-{{ ($order->order_status ?? 'processing') === 'processing' ? 'warning' : ((($order->order_status ?? '') === 'completed') ? 'success' : 'secondary') }}">
-                                        {{ ucfirst($order->order_status ?? 'processing') }}
-                                    </span>
-                                </td>
-                                <td>{{ ucfirst($order->payment_status ?? 'pending') }}</td>
-                                <td>
-                                    <a href="{{ route('store.order.show', $order->id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fa fa-lock fa-4x mb-3 text-secondary"></i>
+                                        <h4 class="mb-3">Please login to view your orders</h4>
+                                        <p class="mb-4">You need to sign in to access your order history and track your purchases.</p>
+                                        <div class="mt-4">
+                                            <a href="{{ route('login') }}" class="btn btn-primary me-2">Login</a>
+                                            <a href="{{ route('register') }}" class="btn btn-outline-primary">Register</a>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="10" class="text-center">You have not placed any orders yet.</td>
-                            </tr>
-                        @endforelse
+                        @else
+                            @forelse($orders as $order)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ optional($order->created_at)->format('M d, Y') }}</td>
+                                    <td>{{ $order->items->sum('quantity') ?? 0 }}</td>
+                                    <td>{{ number_format($order->subtotal, 2) }}</td>
+                                    <td>{{ number_format($order->discount ?? 0, 2) }}</td>
+                                    <td>{{ number_format((isset($order->shipping) ? $order->shipping : 10), 2) }}</td>
+                                    <td><strong>{{ number_format($order->total_amount, 2) }}</strong></td>
+                                    <td>
+                                     {{ ucfirst($order->order_status ?? 'processing') }}
+                                    </td>
+                                    <td>{{ ucfirst($order->payment_status ?? 'pending') }}</td>
+                                    <td>
+                                        <a href="{{ route('store.order.show', $order->id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="text-center">You have not placed any orders yet.</td>
+                                </tr>
+                            @endforelse
+                        @endif
                     </tbody>
                 </table>
             </div>
@@ -76,6 +90,16 @@
                 <div class="card-header bg-secondary border-0">
                     <h4 class="font-weight-semi-bold m-0">Orders Summary</h4>
                 </div>
+                @if(!auth()->check())
+                <div class="card-body text-center py-4">
+                    <i class="fa fa-user-circle fa-3x mb-3 text-secondary"></i>
+                    <h6 class="mb-3">Please login to view your order summary</h6>
+                    <p class="mb-3 text-muted small">Sign in to see your order history and track your purchases.</p>
+                </div>
+                <div class="card-footer border-secondary bg-transparent text-center">
+                    <a href="{{ route('login') }}" class="btn btn-block btn-primary my-3 py-3">Login to Continue</a>
+                </div>
+                @else
                 <div class="card-body">
                     <h5 class="font-weight-medium mb-3">Overview</h5>
                     <div class="d-flex justify-content-between">
@@ -90,6 +114,7 @@
                 <div class="card-footer border-secondary bg-transparent">
                     <a href="{{ route('store.index') }}" class="btn btn-block btn-primary">Continue Shopping</a>
                 </div>
+                @endif
             </div>
         </div>
     </div>
