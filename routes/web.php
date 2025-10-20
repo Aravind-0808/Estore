@@ -52,12 +52,11 @@ Route::get('/order/{order}/invoice', [OrderController::class, 'downloadInvoice']
 Route::post('/address', [AddressController::class, 'saveAddress'])->name('store.address.save')->middleware('auth');
 Route::put('/address/{id}', [AddressController::class, 'updateAddress'])->name('store.address.update')->middleware('auth');
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/admin/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
 
 
-
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/data', [DashboardController::class, 'getDashboardData'])->name('dashboard.data');
     Route::resource('brands', BrandController::class);
     Route::resource('addresses', AddressController::class);
     Route::resource('carts', CartController::class);
@@ -74,4 +73,4 @@ Route::prefix('admin')->group(function () {
 
 
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
