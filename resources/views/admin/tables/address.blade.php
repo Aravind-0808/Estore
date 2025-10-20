@@ -27,4 +27,19 @@
         'view'   => 'addresses.show',
         'delete' => 'addresses.destroy',
     ];
+    
+ 
+    $actions = [
+        'add' => false,     
+        'view' => true,
+        'edit' => false,
+        'delete' => true
+    ];
+
+    $allowedActions = [];
+    foreach ($actions as $action => $isAllowed) {
+        if ($isAllowed) {
+            $allowedActions[] = $action;
+        }
+    }
 @endphp

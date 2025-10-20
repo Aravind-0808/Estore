@@ -30,4 +30,18 @@
         'view'   => 'brands.show',
         'delete' => 'brands.destroy',
     ];
+    
+    $actions = [
+        'add' => true,     
+        'view' => true,
+        'edit' => true,
+        'delete' => true
+    ];
+
+    $allowedActions = [];
+    foreach ($actions as $action => $isAllowed) {
+        if ($isAllowed) {
+            $allowedActions[] = $action;
+        }
+    }
 @endphp

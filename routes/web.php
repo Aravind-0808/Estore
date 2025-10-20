@@ -22,6 +22,9 @@ Route::get('/shop', [StoreController::class, 'shop'])->name('store.shop');
 
 Route::get('/checkout', [CartController::class, 'checkout'])->name('store.checkout')->middleware('auth');
 
+// Apply coupon route
+Route::post('/apply-coupon', [CartController::class, 'applyCoupon'])->name('store.apply-coupon');
+
 // Place order route (store)
 Route::post('/place-order', [OrderController::class, 'placeorder'])->name('store.placeorder')->middleware('auth');
 

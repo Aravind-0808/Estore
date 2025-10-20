@@ -88,41 +88,77 @@ class OrderController extends Controller
         $discount = 0;
         $isCouponApplied = false;
         $couponCode = $request->input('coupon_code');
-
-        if ($couponCode) {
-            $coupon = Coupon::where('code', $couponCode)->first();
-            if (!$coupon || !$coupon->is_active) {
-                return redirect()->back()->with('error', 'Invalid or inactive coupon code.');
+        
+        // Check if a coupon was previously validated via the apply-coupon route
+        // and stored in the session
+        if (session('coupon_code') && (session('discount_amount') || session('coupon_discount'))) {
+            $couponCode = session('coupon_code');
+            $discount = session('discount_amount') ?? session('coupon_discount');
+            $isCouponApplied = true;
+        } 
+        // If no session coupon but a coupon_code was provided in the form
+        elseif ($couponCode) {
+            // Load coupon with its type relationship
+            $coupon = Coupon::with('type')->where('code', $couponCode)->first();
+            
+            // Validate coupon existence and active status
+            if (!$coupon) {
+                return redirect()->back()->with('error', 'Invalid coupon code.')->withInput();
             }
-            // expiry check
-            if (strtotime($coupon->expiry_date) < time()) {
-                return redirect()->back()->with('error', 'Coupon has expired.');
+            
+            // Coupon found
+            
+            if (!$coupon->is_active) {
+                return redirect()->back()->with('error', 'This coupon is not active.')->withInput();
+            }
+            
+            // Expiry date check
+            if (now()->greaterThan($coupon->expiry_date)) {
+                return redirect()->back()->with('error', 'This coupon has expired.')->withInput();
             }
 
-            // One-time use check: project doesn't have coupon_user table, so check past orders
+            // One-time use check: verify user hasn't used this coupon before
             $used = Order::where('user_id', $user->id)
                 ->where('coupon_code', $couponCode)
+                ->where('is_coupon_applied', true)
                 ->exists();
+                
             if ($used) {
-                return redirect()->back()->with('error', 'You have already used this coupon code.');
+                return redirect()->back()->with('error', 'You have already used this coupon.')->withInput();
             }
+            
+            // Minimum purchase check (optional - implement if needed)
+            // if ($subtotal < $coupon->minimum_purchase) {
+            //     return redirect()->back()->with('error', 'Your order total does not meet the minimum purchase amount for this coupon.');
+            // }
 
-            // Apply coupon based on type (assume type->type is 'percentage' or 'fixed')
-            $type = optional($coupon->type)->type ?? null;
-            if ($type === 'percentage') {
-                $discount = ($subtotal * floatval($coupon->value)) / 100.0;
+            // Apply coupon discount based on its type
+            if ($coupon->type && $coupon->type->type === 'percentage') {
+                // For percentage type: calculate percentage of subtotal
+                $discountAmount = ($subtotal * floatval($coupon->value)) / 100.0;
+                
+                // Optional: Cap maximum discount amount if needed
+                // $maxDiscount = 1000; // Example max discount
+                // $discount = min($discountAmount, $maxDiscount);
+                $discount = $discountAmount;
+                
             } else {
-                // fixed amount
-                $discount = floatval($coupon->value);
+                // For fixed amount: just use the value directly
+                // Ensure discount doesn't exceed the subtotal
+                $discount = min(floatval($coupon->value), $subtotal);
             }
+            
             $isCouponApplied = true;
+            // Save coupon details for display in checkout
+            session()->flash('coupon_success', 'Coupon applied: ' . $coupon->code . ' - ' . 
+                ($coupon->type->type === 'percentage' ? $coupon->value.'%' : '₹'.$coupon->value) . ' discount');
         }
 
         $shipping = 10; // default flat shipping; could be configurable
         $totalAmount = max(0, $subtotal - $discount) + $shipping;
 
         // Create order
-        $order = Order::create([
+        $orderData = [
             'user_id' => $user->id,
             'address_id' => $request->input('address_id'),
             'order_number' => strtoupper(uniqid('ORD')),
@@ -133,6 +169,17 @@ class OrderController extends Controller
             'coupon_code' => $isCouponApplied ? $couponCode : null,
             'payment_status' => 'pending',
             'order_status' => 'processing'
+        ];
+        
+        $order = Order::create($orderData);
+        
+        // Clear coupon session data after order is created
+        session()->forget([
+            'coupon_code', 
+            'discount_amount', 
+            'coupon_success',
+            'coupon_discount',
+            'coupon_description'
         ]);
 
         // Create order items and decrement stock if variant exists
@@ -188,6 +235,80 @@ class OrderController extends Controller
 
         // Return the blade we added at resources/views/store/pages/orders.blade.php
         return view('store.pages.orders', compact('orders'));
+    }
+
+    /**
+     * Validate and apply a coupon code
+     * 
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function applyCoupon(Request $request)
+    {
+        $request->validate([
+            'coupon_code' => 'required|string|max:50'
+        ]);
+        
+        $user = auth()->user();
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'You must be logged in to use coupons.');
+        }
+        
+        $couponCode = $request->input('coupon_code');
+        
+        // Load coupon with its type relationship
+        $coupon = Coupon::with('type')->where('code', $couponCode)->first();
+        
+        if (!$coupon) {
+            return redirect()->back()->with('coupon_error', 'Invalid coupon code.');
+        }
+        
+        if (!$coupon->is_active) {
+            return redirect()->back()->with('coupon_error', 'This coupon is not active.');
+        }
+        
+        // Expiry date check
+        if (now()->greaterThan($coupon->expiry_date)) {
+            return redirect()->back()->with('coupon_error', 'This coupon has expired.');
+        }
+
+        // One-time use check
+        $used = Order::where('user_id', $user->id)
+            ->where('coupon_code', $couponCode)
+            ->where('is_coupon_applied', true)
+            ->exists();
+            
+        if ($used) {
+            return redirect()->back()->with('coupon_error', 'You have already used this coupon.');
+        }
+        
+        // Load cart items to calculate discount
+        $cartItems = Cart::where('user_id', $user->id)->with('product', 'variant')->get();
+        $subtotal = 0;
+        
+        foreach ($cartItems as $item) {
+            $price = $item->product->discounted_price ?? $item->product->original_price;
+            $subtotal += $price * $item->quantity;
+        }
+        
+        // Calculate discount based on coupon type
+        $discount = 0;
+        $discountDescription = '';
+        
+        if ($coupon->type && $coupon->type->type === 'percentage') {
+            $discount = ($subtotal * floatval($coupon->value)) / 100.0;
+            $discountDescription = $coupon->value . '% off';
+        } else {
+            $discount = min(floatval($coupon->value), $subtotal);
+            $discountDescription = '$' . $coupon->value . ' off';
+        }
+        
+        // Store in session for the checkout page
+        session()->flash('coupon_success', 'Coupon applied: ' . $coupon->code . ' - ' . $discountDescription);
+        session()->flash('coupon_code', $coupon->code);
+        session()->flash('discount_amount', $discount);
+        
+        return redirect()->back()->with('success', 'Coupon applied successfully!');
     }
 
     /**

@@ -24,7 +24,7 @@
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <h3 class="card-title mb-0">{{ $tableTitle ?? 'Data List' }}</h3>
-                            @if (!empty($addButton))
+                            @if (!empty($addButton) && (!isset($actions['add']) || $actions['add'] === true))
                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                     data-target="#crudModal" id="addBtn">
                                     <i class="fas fa-plus"></i> {{ $addButton }}
@@ -79,11 +79,13 @@
                                             @endforeach
                                             <td>
                                                 <div class="action-buttons">
+                                                    @if(!isset($allowedActions) || in_array('view', $allowedActions))
                                                     <button type="button" class="btn btn-info btn-sm viewBtn"
                                                         data-toggle="modal" data-target="#crudModal"
                                                         data-row='@json($row)'>
                                                         <i class="fas fa-eye"></i>
                                                     </button>
+                                                    @endif
                                                     @php
                                                         $updateUrl = null;
                                                         if (isset($routes['update'])) {
@@ -111,12 +113,15 @@
                                                             $updateUrl = rtrim($currentPath, '/') . '/' . $row->id;
                                                         }
                                                     @endphp
+                                                    @if(!isset($allowedActions) || in_array('edit', $allowedActions))
                                                     <button type="button" class="btn btn-warning btn-sm editBtn"
                                                         data-toggle="modal" data-target="#crudModal"
                                                         data-update-url="{{ $updateUrl }}"
                                                         data-row='@json($row)'>
                                                         <i class="fas fa-edit"></i>
                                                     </button>
+                                                    @endif
+                                                    @if(!isset($allowedActions) || in_array('delete', $allowedActions))
                                                     <form action="{{ route($routes['delete'], $row->id) }}" method="POST"
                                                         class="d-inline delete-form">
                                                         @csrf
@@ -125,6 +130,22 @@
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </form>
+                                                    @endif
+                                                    
+                                                    {{-- Custom action buttons can be added via $customActions array --}}
+                                                    @if(isset($customActions) && is_array($customActions))
+                                                        @foreach($customActions as $action)
+                                                            @if(isset($action['url']) && isset($action['icon']) && isset($action['class']))
+                                                                <a href="{{ str_replace(':id', $row->id, $action['url']) }}" 
+                                                                   class="btn {{ $action['class'] }} btn-sm"
+                                                                   title="{{ $action['title'] ?? '' }}"
+                                                                   @if(isset($action['target'])) target="{{ $action['target'] }}" @endif
+                                                                   @if(isset($action['onclick'])) onclick="{{ str_replace(':id', $row->id, $action['onclick']) }}" @endif>
+                                                                    <i class="{{ $action['icon'] }}"></i>
+                                                                </a>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>

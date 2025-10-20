@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\coupons_type;
 use Illuminate\Http\Request;
 
 class CouponController extends Controller
@@ -10,7 +11,8 @@ class CouponController extends Controller
     public function index()
     {
         $Coupons = Coupon::all();
-        return view('admin.tables.coupon', compact('Coupons'));
+        $CouponTypes = coupons_type::all();
+        return view('admin.tables.coupon', compact('Coupons', 'CouponTypes'));
     }
 
     public function store(Request $request)

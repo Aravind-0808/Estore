@@ -19,6 +19,9 @@
 
   <!-- Libraries Stylesheet -->
   <link href="{{ asset('lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
+  
+  <!-- SweetAlert2 -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css" rel="stylesheet">
 
   <!-- Bootstrap & Custom Styles -->
   <link href="{{ asset('store/css/style.css') }}" rel="stylesheet">
@@ -49,16 +52,16 @@
           <div class="collapse navbar-collapse justify-content-center" id="navbarCollapse">
             <ul class="navbar-nav mx-auto">
               <li class="nav-item">
-                <a href="{{ url('/') }}" class="nav-link active">Home</a>
+                <a href="{{ route('store.index') }}" class="nav-link {{ Request::is('/') ? 'active' : '' }}">Home</a>
               </li>
               <li class="nav-item">
-                <a href="{{ url('/shop') }}" class="nav-link">Shop</a>
+                <a href="{{ route('store.shop') }}" class="nav-link {{ Request::is('shop') ? 'active' : '' }}">Shop</a>
               </li>
               <li class="nav-item">
-                <a href="{{ url('/cart') }}" class="nav-link">My Cart</a>
+                <a href="{{ route('store.cart') }}" class="nav-link {{ Request::is('cart') ? 'active' : '' }}">My Cart</a>
               </li>
               <li class="nav-item">
-                <a href="{{ url('/my-orders') }}" class="nav-link">My Orders</a>
+                <a href="{{ route('store.myorders') }}" class="nav-link {{ Request::is('my-orders*') ? 'active' : '' }}">My Orders</a>
               </li>
               <li class="nav-item">
                 <a href="mailto:info@example.com" class="nav-link">Contact</a>
@@ -174,7 +177,55 @@
   <!-- Scripts -->
   <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
   <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
   <script src="{{ asset('js/main.js') }}"></script>
+  
+  <!-- SweetAlert Notifications -->
+  <script>
+    $(document).ready(function() {
+      // SweetAlert Toast Configuration
+      const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.addEventListener('mouseenter', Swal.stopTimer)
+          toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+      });
+      
+      @if(session('success'))
+        Toast.fire({
+          icon: 'success',
+          title: '{{ session('success') }}'
+        });
+      @endif
+      
+      @if(session('error'))
+        Toast.fire({
+          icon: 'error',
+          title: '{{ session('error') }}'
+        });
+      @endif
+      
+      @if(session('info'))
+        Toast.fire({
+          icon: 'info',
+          title: '{{ session('info') }}'
+        });
+      @endif
+      
+      @if(session('warning'))
+        Toast.fire({
+          icon: 'warning',
+          title: '{{ session('warning') }}'
+        });
+      @endif
+    });
+  </script>
 
   @stack('scripts')
 </body>

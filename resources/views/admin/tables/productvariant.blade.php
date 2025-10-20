@@ -23,4 +23,18 @@
         'view'   => 'product-variants.show',
         'delete' => 'product-variants.destroy',
     ];
+    
+    $actions = [
+        'add' => true,     
+        'view' => true,
+        'edit' => true,
+        'delete' => true
+    ];
+
+    $allowedActions = [];
+    foreach ($actions as $action => $isAllowed) {
+        if ($isAllowed) {
+            $allowedActions[] = $action;
+        }
+    }
 @endphp

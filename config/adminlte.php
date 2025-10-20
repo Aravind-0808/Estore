@@ -341,19 +341,9 @@ return [
             'icon' => 'fas fa-ticket-alt'
         ],
         [
-            'text' => 'Coupon Types',
-            'url' => 'admin/coupons-types',
-            'icon' => 'fas fa-tags'
-        ],
-        [
             'text' => 'Payments',
             'url' => 'admin/payments',
             'icon' => 'fas fa-credit-card'
-        ],
-        [
-            'text' => 'Roles',
-            'url' => 'admin/roles',
-            'icon' => 'fas fa-user-tag'
         ],
         [
             'text' => 'Users',

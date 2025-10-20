@@ -5,14 +5,16 @@
     $header = 'Orders Management';
     $tableTitle = 'Orders List';
     $addButton = 'Add New Order';
-    $columns = ['ID', 'User ID', 'Address ID', 'Quantity', 'Total Amount', 'Status'];
+    $columns = ['Order Number', 'User ID', 'Address ID', 'Subtotal', 'Discount', 'Total Amount', 'Order Status','Payment Status'];
     $fields = [
-        'id' => 'text',
+        'order_number' => 'text',
         'user_id' => 'text',
         'address_id' => 'text',
-        'quantity' => 'text',
+        'subtotal' => 'text',
+        'discount' => 'text',
         'total_amount' => 'text',
-        'status' => 'text',
+        'order_status' => 'text',
+        'payment_status' => 'text',
     ];
     $data = $Orders;
     $routes = [
@@ -21,4 +23,18 @@
         'view'   => 'orders.show',
         'delete' => 'orders.destroy',
     ];
+    
+    $actions = [
+        'add' => false,     
+        'view' => true,
+        'edit' => false,
+        'delete' => true
+    ];
+
+    $allowedActions = [];
+    foreach ($actions as $action => $isAllowed) {
+        if ($isAllowed) {
+            $allowedActions[] = $action;
+        }
+    }
 @endphp

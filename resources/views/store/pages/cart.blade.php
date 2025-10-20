@@ -13,7 +13,12 @@ foreach ($cartItems as $item) {
     $subtotal += $price * $item->quantity;
 }
 
-$total = $subtotal + $shipping;
+// Get discount if coupon is applied
+$discount = session('coupon_discount') ?? 0;
+
+// Calculate total: subtotal - discount + shipping
+$total = $subtotal - $discount + $shipping;
+$total = max(0, $total); // Ensure total doesn't go negative
 @endphp
 
 <!-- Cart Start -->
@@ -109,14 +114,43 @@ $total = $subtotal + $shipping;
         </div>
 
         <div class="col-lg-4">
-            <form class="mb-5" action="">
-                <div class="input-group">
-                    <input type="text" class="form-control p-4" placeholder="Coupon Code">
-                    <div class="input-group-append">
-                        <button class="btn btn-primary">Apply Coupon</button>
-                    </div>
+            @if(auth()->check() && $cartItems->count() > 0)
+                <div class="mb-5">
+                    @if(!session('coupon_discount'))
+                        <form action="{{ route('store.apply-coupon') }}" method="POST">
+                            @csrf
+                            <div class="input-group">
+                                <input type="text" name="coupon_code" class="form-control p-4" placeholder="Coupon Code" value="{{ session('coupon_code') }}">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-primary">Apply Coupon</button>
+                                </div>
+                            </div>
+                            @if(session('error'))
+                                <div class="mt-2 text-danger small">{{ session('error') }}</div>
+                            @endif
+                            @if(session('success'))
+                                <div class="alert alert-success mt-2 py-2">
+                                    <i class="fa fa-check-circle"></i> {{ session('success') }}
+                                </div>
+                            @endif
+                        </form>
+                    @else
+                        <div class="d-flex justify-content-between align-items-center border rounded p-3">
+                            <div>
+                                <div>{{ session('coupon_description') }}</div>
+                            </div>
+                            <form action="{{ route('store.apply-coupon') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="remove_coupon" value="1">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fa fa-times"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
-            </form>
+            @endif
+            
             <div class="card border-secondary mb-5">
                 <div class="card-header bg-secondary border-0">
                     <h4 class="font-weight-semi-bold m-0">Cart Summary</h4>
@@ -136,16 +170,49 @@ $total = $subtotal + $shipping;
                         <h6 class="font-weight-medium">Subtotal</h6>
                         <h6 class="font-weight-medium">₹{{ number_format($subtotal, 2) }}</h6>
                     </div>
-                    <div class="d-flex justify-content-between">
+                    
+                    @if(session('coupon_code') && session('coupon_discount'))
+                    <div class="d-flex justify-content-between mb-3">
+                        <h6 class="font-weight-medium text-success">
+                            Discount
+                        </h6>
+                        <h6 class="font-weight-medium text-success">-₹{{ number_format(session('coupon_discount'), 2) }}</h6>
+                    </div>
+                    @endif
+                    
+                    <div class="d-flex justify-content-between mb-2">
                         <h6 class="font-weight-medium">Shipping</h6>
                         <h6 class="font-weight-medium">
                             @if($cartItems->count() > 0)
-                                ₹{{ number_format($shipping, 2) }}
+                                +₹{{ number_format($shipping, 2) }}
                             @else
                                 ₹0.00
                             @endif
                         </h6>
                     </div>
+                    
+                    @if(session('coupon_discount'))
+                    <div class="border-top pt-2 mt-2">
+                        <div class="alert alert-success p-2 mb-2">
+                            <div class="d-flex align-items-center">
+                                <div class="mr-2">
+                                    <i class="fa fa-tags fa-lg"></i>
+                                </div>
+                                <div>
+                                    {{ session('coupon_code') }} applied!
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Calculation:</span>
+                            <span class="text-muted small">
+                                ₹{{ number_format($subtotal, 2) }} - 
+                                ₹{{ number_format(session('coupon_discount'), 2) }} + 
+                                ₹{{ number_format($shipping, 2) }}
+                            </span>
+                        </div>
+                    </div>
+                    @endif
                 </div>
                 <div class="card-footer border-secondary bg-transparent">
                     <div class="d-flex justify-content-between mt-2">
