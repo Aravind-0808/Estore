@@ -355,6 +355,11 @@ return [
             'url' => 'admin/users',
             'icon' => 'fas fa-users'
         ],
+        [
+            'text' => 'Carousel Images',
+            'url' => 'admin/carousel-images',
+            'icon' => 'fas fa-images'
+        ],
     ],
 
     /*

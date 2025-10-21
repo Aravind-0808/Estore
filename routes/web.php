@@ -15,6 +15,7 @@ use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionLogController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CarouselImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'index'])->name('store.index');
@@ -69,6 +70,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::resource('transactions', TransactionController::class);
     Route::resource('transaction-logs', TransactionLogController::class);
     Route::resource('users', UserController::class)->names('admin.users');
+    Route::resource('carousel-images', CarouselImageController::class);
 });
 
 

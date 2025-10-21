@@ -1,3 +1,22 @@
+<style>
+.product-img img {
+  width: 200px;
+  height: auto;
+}
+
+@media (max-width: 575px) {
+  .product-img img {
+    width: 150px;
+  }
+  .card-body {
+    padding: 1rem 0.5rem;
+  }
+  .section-title {
+    font-size: 1.5rem;
+  }
+}
+</style>
+
 <div class="container-fluid pt-5">
     <div class="text-center mb-4">
         <h2 class="section-title px-5"><span class="px-2">Trandy Products</span></h2>
@@ -12,8 +31,7 @@
                     </span>
                     <div
                         class="card-header product-img position-relative overflow-hidden bg-transparent border p-0 text-center">
-                        <img class="img-fluid" style="width: 200px; height: auto;"
-                            src="{{ asset('storage/' . $product->primary_img_url) }}" alt="{{ $product->name }}">
+                        <img class="img-fluid" src="{{ asset('storage/' . $product->primary_img_url) }}" alt="{{ $product->name }}">
                     </div>
 
                     <div class="card-body border-left border-right text-center p-0 pt-4 pb-3">
