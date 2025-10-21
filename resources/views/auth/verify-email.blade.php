@@ -1,31 +1,40 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+@extends('layouts.auth')
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
-    @endif
-
-    <div class="mt-4 flex items-center justify-between">
-        <form method="POST" action="{{ route('verification.send') }}">
-            @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
+@section('content')
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-right text-center">
+            
+            <div class="mb-4">
+                <i class="fas fa-envelope-open-text" style="font-size: 64px; color: var(--auth-primary); opacity: 0.8;"></i>
             </div>
-        </form>
+            
+            <h3 class="auth-title">Verify Your Email</h3>
+            <p class="auth-sub">Thanks for signing up! Please verify your email address by clicking the link we sent to your inbox.</p>
 
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
+            @if (session('status') == 'verification-link-sent')
+                <div class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    A new verification link has been sent to your email address!
+                </div>
+            @endif
 
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
-        </form>
+            <form method="POST" action="{{ route('verification.send') }}" class="mb-3">
+                @csrf
+                <button type="submit" class="btn btn-auth w-100">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Resend Verification Email
+                </button>
+            </form>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn btn-link text-muted">
+                    <i class="fas fa-sign-out-alt mr-1"></i>
+                    Log Out
+                </button>
+            </form>
+        </div>
     </div>
-</x-guest-layout>
+</div>
+@endsection

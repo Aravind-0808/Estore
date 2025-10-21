@@ -22,7 +22,7 @@ class AdminMiddleware
 
         // Check if user role_id is 1 (admin)
         if (auth()->user()->role_id !== 1) {
-            abort(403, 'Unauthorized. Admin access only.');
+           return redirect('/')->with('error', 'Unauthorized. Admin access only.');
         }
 
         return $next($request);

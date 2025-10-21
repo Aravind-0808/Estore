@@ -1,27 +1,26 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+@extends('layouts.auth')
+
+@section('content')
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-right">
+            <h3 class="auth-title">Confirm password</h3>
+            <p class="auth-sub">Enter your password to proceed.</p>
+
+            <form method="POST" action="{{ route('password.confirm') }}" novalidate>
+                @csrf
+                <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                        <div class="input-group-text"><span class="fas fa-lock"></span></div>
+                    </div>
+                    <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Current password" required autocomplete="current-password">
+                    @error('password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <button class="btn btn-auth w-100" type="submit">Confirm</button>
+            </form>
+        </div>
     </div>
-
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
-
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</div>
+@endsection
