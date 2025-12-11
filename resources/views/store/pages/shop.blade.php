@@ -182,7 +182,7 @@
                                         <div
                                             class="card-header product-img position-relative overflow-hidden bg-transparent border p-0 text-center">
                                             <img class="img-fluid" style="width: 200px; height: auto;"
-                                                src="{{ asset('storage/' . $product->primary_img_url) }}" alt="{{ $product->name }}">
+                                                src="{{ asset($product->primary_img_url) }}" alt="{{ $product->name }}">
                                         </div>
                                         <div class="card-body border-left border-right text-center p-0 pt-4 pb-3">
                                             <h6 class="text-truncate mb-3">{{ $product->name }}</h6>

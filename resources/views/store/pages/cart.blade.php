@@ -60,7 +60,7 @@ $total = max(0, $total); // Ensure total doesn't go negative
                         <tr>
                             <td class="align-middle text-left">
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ asset('/storage/' . $item->product->primary_img_url) }}" 
+                                    <img src="{{ asset($item->product->primary_img_url) }}" 
                                          alt="{{ $item->product->name }}" 
                                          class="mr-3" 
                                          style="width: 60px; height: 60px; object-fit: cover;">

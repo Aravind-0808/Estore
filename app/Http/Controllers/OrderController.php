@@ -35,6 +35,17 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order)
     {
+        // If only order_status is being updated (from inline dropdown)
+        if ($request->has('order_status') && count($request->all()) === 3) { // order_status, _token, _method
+            $request->validate([
+                'order_status' => 'required|string|in:placed,packed,shipped,delivered,cancelled,processing'
+            ]);
+            $order->order_status = $request->order_status;
+            $order->save();
+            return redirect()->back()->with('success', 'Order status updated successfully!');
+        }
+
+        // Otherwise, full update (from modal)
         $validated = $request->validate([
             'user_id' => 'required|integer',
             'address_id' => 'required|integer',
@@ -434,7 +445,7 @@ class OrderController extends Controller
     public function downloadInvoice(Order $order)
     {
         // Check if the order belongs to the authenticated user
-        if (auth()->id() !== $order->user_id) {
+        if (auth()->id() !== $order->user_id && auth()->user()->role_id !== 1) {
             return redirect()->route('store.myorders')->with('error', 'You do not have permission to access this invoice');
         }
 

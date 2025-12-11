@@ -33,7 +33,10 @@ class ProductController extends Controller
             'discounted_price' => 'required|numeric',
         ]);
         if ($request->hasFile('primary_img_url')) {
-            $validated['primary_img_url'] = $request->file('primary_img_url')->store('images', 'public');
+            $file = $request->file('primary_img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['primary_img_url'] = 'images/' . $filename;
         }
         // Handle multiple secondary images
         $secondaryImages = [];
@@ -41,8 +44,9 @@ class ProductController extends Controller
             $files = $request->file('secondary_img_url_json');
             $i = 1;
             foreach ($files as $file) {
-                $path = $file->store('images', 'public');
-                $secondaryImages['img'.$i] = $path;
+                $filename = time() . '_' . $i . '_' . $file->getClientOriginalName();
+                $file->move(public_path('images'), $filename);
+                $secondaryImages['img'.$i] = 'images/' . $filename;
                 $i++;
             }
         }
@@ -64,10 +68,13 @@ class ProductController extends Controller
             'discounted_price' => 'nullable|numeric',
         ]);
         if ($request->hasFile('primary_img_url')) {
-            if ($product->primary_img_url) {
-                \Storage::disk('public')->delete($product->primary_img_url);
+            if ($product->primary_img_url && file_exists(public_path($product->primary_img_url))) {
+                unlink(public_path($product->primary_img_url));
             }
-            $validated['primary_img_url'] = $request->file('primary_img_url')->store('images', 'public');
+            $file = $request->file('primary_img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['primary_img_url'] = 'images/' . $filename;
         }
         // Handle multiple secondary images
         $secondaryImages = [];
@@ -75,8 +82,9 @@ class ProductController extends Controller
             $files = $request->file('secondary_img_url_json');
             $i = 1;
             foreach ($files as $file) {
-                $path = $file->store('images', 'public');
-                $secondaryImages['img'.$i] = $path;
+                $filename = time() . '_' . $i . '_' . $file->getClientOriginalName();
+                $file->move(public_path('images'), $filename);
+                $secondaryImages['img'.$i] = 'images/' . $filename;
                 $i++;
             }
         } else if ($product->secondary_img_url_json) {
@@ -90,8 +98,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        if ($product->primary_img_url) {
-            \Storage::disk('public')->delete($product->primary_img_url);
+        if ($product->primary_img_url && file_exists(public_path($product->primary_img_url))) {
+            unlink(public_path($product->primary_img_url));
         }
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Product deleted successfully!');

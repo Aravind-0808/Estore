@@ -68,9 +68,9 @@ class CartController extends Controller
 
     //store
 
-    public function store(Request $request)
+    public function addtoCart(Request $request)
     {
-        \Log::info('Cart store request received', [
+        \Log::info('Cart add request received', [
             'request_data' => $request->all(),
             'user_id' => auth()->id()
         ]);

@@ -41,9 +41,7 @@ var options = {
     "image": "https://example.com/your_logo",
     "order_id": "{{ $transaction->ref_id }}", // This is a sample Order ID. Pass the `id` obtained in the response of Step 1
     "handler": function (response){
-        alert(response.razorpay_payment_id);
-        alert(response.razorpay_order_id);
-        alert(response.razorpay_signature);
+        alert('Payment successful');
         // Send to server
         fetch('/payment/callback', {
             method: 'POST',
@@ -75,13 +73,7 @@ var options = {
 };
 var rzp1 = new Razorpay(options);
 rzp1.on('payment.failed', function (response){
-    alert(response.error.code);
-    alert(response.error.description);
-    alert(response.error.source);
-    alert(response.error.step);
-    alert(response.error.reason);
-    alert(response.error.metadata.order_id);
-    alert(response.error.metadata.payment_id);
+ alert('Payment failed');
 });
 document.getElementById('rzp-button1').onclick = function(e){
     rzp1.open();

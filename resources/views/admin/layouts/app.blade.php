@@ -49,33 +49,43 @@
                                     @foreach ($data as $row)
                                         <tr>
                                             @foreach (array_keys($fields) as $field)
-                                                <td>
-                                                    @if ($field === 'secondary_img_url_json')
-                                                        @php
-                                                            $images = json_decode($row->$field, true) ?? [];
-                                                        @endphp
-                                                        @if (is_array($images) && count($images) > 0)
-                                                            <div style="display: flex; gap: 5px;">
-                                                                @foreach (array_slice($images, 0, 5) as $img)
-                                                                    <img src="{{ asset('storage/' . $img) }}" alt="Image"
-                                                                        style="max-width:60px;max-height:40px;">
-                                                                @endforeach
-                                                            </div>
-                                                        @else
-                                                            No Images
+                                                    <td>
+                                                        @if ($field === 'order_status')
+                                                            <form method="POST" action="{{ route('orders.update', $row->id) }}" class="order-status-form" style="margin-bottom:0;">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <select name="order_status" style="width: 120px;" class="form-control form-control-sm order-status-select" onchange="this.form.submit()">
+                                                                    @foreach ($selectOptions['order_status'] as $value => $label)
+                                                                        <option value="{{ $value }}" @if($row->order_status == $value) selected @endif>{{ $label }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                            </form>
+                                                        @elseif ($field === 'secondary_img_url_json')
+                                                            @php
+                                                                $images = json_decode($row->$field, true) ?? [];
+                                                            @endphp
+                                                            @if (is_array($images) && count($images) > 0)
+                                                                <div style="display: flex; gap: 5px;">
+                                                                    @foreach (array_slice($images, 0, 5) as $img)
+                                                                        <img src="{{ asset($img) }}" alt="Image"
+                                                                            style="max-width:60px;max-height:40px;">
+                                                                    @endforeach
+                                                                </div>
+                                                            @else
+                                                                No Images
+                                                            @endif
+                                                        @elseif($field === 'is_active')
+                                                            {{ $row->$field ? 'Yes' : 'No' }}
+                                                        @elseif($fields[$field] === 'file')
+                                                            @if (!empty($row->$field))
+                                                                <img src="{{ asset($row->$field) }}"
+                                                                    alt="{{ $row->name }}"
+                                                                    style="max-width:60px;max-height:40px;">
+                                                            @endif
+                                                        @elseif($field !== 'secondary_img_url_json')
+                                                            {{ $row->$field }}
                                                         @endif
-                                                    @elseif($field === 'is_active')
-                                                        {{ $row->$field ? 'Yes' : 'No' }}
-                                                    @elseif($fields[$field] === 'file')
-                                                        @if (!empty($row->$field))
-                                                            <img src="{{ asset('storage/' . $row->$field) }}"
-                                                                alt="{{ $row->name }}"
-                                                                style="max-width:60px;max-height:40px;">
-                                                        @endif
-                                                    @elseif($field !== 'secondary_img_url_json')
-                                                        {{ $row->$field }}
-                                                    @endif
-                                                </td>
+                                                    </td>
                                             @endforeach
                                             <td>
                                                 <div class="action-buttons">
@@ -428,7 +438,7 @@
                         // Remove required on edit so user not forced to re-upload
                         $('#modal_{{ $field }}').removeAttr('required');
                         if (row['{{ $field }}']) {
-                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row[
+                            $('#modal_{{ $field }}_preview').attr('src', '/' + row[
                                 '{{ $field }}']).show();
                         } else {
                             $('#modal_{{ $field }}_preview').hide().attr('src', '');
@@ -458,7 +468,7 @@
                         $('#modal_{{ $field }}').val(row['{{ $field }}']);
                     } else if ('{{ $type }}' === 'file') {
                         if (row['{{ $field }}']) {
-                            $('#modal_{{ $field }}_preview').attr('src', '/storage/' + row[
+                            $('#modal_{{ $field }}_preview').attr('src', '/' + row[
                                 '{{ $field }}']).show();
                         } else {
                             $('#modal_{{ $field }}_preview').hide().attr('src', '');

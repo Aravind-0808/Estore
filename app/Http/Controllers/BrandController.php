@@ -25,7 +25,10 @@ class BrandController extends Controller
         ]);
 
         if ($request->hasFile('img_url')) {
-            $validated['img_url'] = $request->file('img_url')->store('images', 'public');
+            $file = $request->file('img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['img_url'] = 'images/' . $filename;
         }
 
         Brand::create($validated);
@@ -43,10 +46,13 @@ class BrandController extends Controller
 
         if ($request->hasFile('img_url')) {
             // delete old image
-            if ($brand->img_url) {
-                Storage::disk('public')->delete($brand->img_url);
+            if ($brand->img_url && file_exists(public_path($brand->img_url))) {
+                unlink(public_path($brand->img_url));
             }
-            $validated['img_url'] = $request->file('img_url')->store('images', 'public');
+            $file = $request->file('img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['img_url'] = 'images/' . $filename;
         }
 
         $brand->update($validated);
@@ -56,8 +62,8 @@ class BrandController extends Controller
 
     public function destroy(Brand $brand)
     {
-        if ($brand->img_url) {
-            Storage::disk('public')->delete($brand->img_url);
+        if ($brand->img_url && file_exists(public_path($brand->img_url))) {
+            unlink(public_path($brand->img_url));
         }
         $brand->delete();
 

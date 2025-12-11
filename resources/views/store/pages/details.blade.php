@@ -16,7 +16,7 @@
                         @foreach ($images as $i => $img)
                             <div class="carousel-item {{ $i == 0 ? 'active' : '' }}">
                                 <img class="w-100" style="height: 450px; object-fit: cover;"
-                                    src="{{ asset('./storage/' . $img) }}" alt="{{ $product->name }}">
+                                    src="{{ asset($img) }}" alt="{{ $product->name }}">
                             </div>
                         @endforeach
                     </div>
@@ -84,7 +84,7 @@
                             <button class="btn btn-primary btn-plus"><i class="fa fa-plus"></i></button>
                         </div>
                     </div>
-                    <form action="{{ route('carts.store') }}" method="POST">
+                    <form action="{{ route('store.addtocart') }}" method="POST">
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <input type="hidden" name="quantity" value="1" id="quantity-input">
                         <input type="hidden" name="variant_id" value="" id="variant-input">

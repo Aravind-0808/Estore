@@ -22,7 +22,10 @@ class CategoryController extends Controller
             'is_active' => 'required|boolean',
         ]);
         if ($request->hasFile('img_url')) {
-            $validated['img_url'] = $request->file('img_url')->store('images', 'public');
+            $file = $request->file('img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['img_url'] = 'images/' . $filename;
         }
         Category::create($validated);
         return redirect()->route('categories.index')->with('success', 'Category created successfully!');
@@ -36,10 +39,13 @@ class CategoryController extends Controller
             'is_active' => 'required|boolean',
         ]);
         if ($request->hasFile('img_url')) {
-            if ($category->img_url) {
-                \Storage::disk('public')->delete($category->img_url);
+            if ($category->img_url && file_exists(public_path($category->img_url))) {
+                unlink(public_path($category->img_url));
             }
-            $validated['img_url'] = $request->file('img_url')->store('images', 'public');
+            $file = $request->file('img_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['img_url'] = 'images/' . $filename;
         }
         $category->update($validated);
         return redirect()->route('categories.index')->with('success', 'Category updated successfully!');
@@ -47,8 +53,8 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        if ($category->img_url) {
-            \Storage::disk('public')->delete($category->img_url);
+        if ($category->img_url && file_exists(public_path($category->img_url))) {
+            unlink(public_path($category->img_url));
         }
         $category->delete();
         return redirect()->route('categories.index')->with('success', 'Category deleted successfully!');

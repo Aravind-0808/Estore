@@ -28,7 +28,7 @@ $carouselImages = CarouselImage::where('is_active', true)->orderBy('order')->get
         <div class="carousel-inner">
           @foreach($carouselImages as $index => $image)
             <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
-              <img class="img-fluid" src="{{ asset('storage/' . $image->image_url) }}" alt="{{ $image->alt_text ?? $image->title }}">
+              <img class="img-fluid" src="{{ asset($image->image_url) }}" alt="{{ $image->alt_text ?? $image->title }}">
             </div>
           @endforeach
         </div>

@@ -53,6 +53,9 @@ Route::get('/order/{order}/invoice', [OrderController::class, 'downloadInvoice']
 Route::post('/address', [AddressController::class, 'saveAddress'])->name('store.address.save')->middleware('auth');
 Route::put('/address/{id}', [AddressController::class, 'updateAddress'])->name('store.address.update')->middleware('auth');
 
+// Add to cart route
+Route::post('/add-to-cart', [CartController::class, 'addtoCart'])->name('store.addtocart')->middleware('auth');
+
 
 
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {

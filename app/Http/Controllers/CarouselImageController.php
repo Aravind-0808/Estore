@@ -32,7 +32,10 @@ class CarouselImageController extends Controller
         ]);
 
         if ($request->hasFile('image_url')) {
-            $validated['image_url'] = $request->file('image_url')->store('images', 'public');
+            $file = $request->file('image_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['image_url'] = 'images/' . $filename;
         }
 
         CarouselImage::create($validated);
@@ -63,10 +66,13 @@ class CarouselImageController extends Controller
         ]);
 
         if ($request->hasFile('image_url')) {
-            if ($carouselImage->image_url) {
-                \Storage::disk('public')->delete($carouselImage->image_url);
+            if ($carouselImage->image_url && file_exists(public_path($carouselImage->image_url))) {
+                unlink(public_path($carouselImage->image_url));
             }
-            $validated['image_url'] = $request->file('image_url')->store('images', 'public');
+            $file = $request->file('image_url');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images'), $filename);
+            $validated['image_url'] = 'images/' . $filename;
         }
 
         $carouselImage->update($validated);
@@ -78,8 +84,8 @@ class CarouselImageController extends Controller
      */
     public function destroy(CarouselImage $carouselImage)
     {
-        if ($carouselImage->image_url) {
-            \Storage::disk('public')->delete($carouselImage->image_url);
+        if ($carouselImage->image_url && file_exists(public_path($carouselImage->image_url))) {
+            unlink(public_path($carouselImage->image_url));
         }
         $carouselImage->delete();
         return redirect()->route('carousel-images.index')->with('success', 'Carousel Image deleted successfully!');
